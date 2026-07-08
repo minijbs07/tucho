@@ -6,24 +6,19 @@ import { LanguageProvider } from "@/components/LanguageContext";
 
 export default function ClientProviders({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (reducedMotion || !finePointer) return;
 
-    function raf(time: number) {
+    const lenis = new Lenis({ duration: 1, smoothWheel: true, syncTouch: false });
+    let frame = 0;
+    const raf = (time: number) => {
       lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-
+      frame = requestAnimationFrame(raf);
+    };
+    frame = requestAnimationFrame(raf);
     return () => {
+      cancelAnimationFrame(frame);
       lenis.destroy();
     };
   }, []);

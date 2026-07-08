@@ -1,70 +1,95 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Cormorant Garamond", "Playfair Display", serif;
-  
-  --color-ivory: #FAF7F2;
-  --color-brown: #3A2416;
-  --color-gold: #B08A57;
-  --color-charcoal: #1C1C1C;
-  --color-beige: #EDE4D8;
-  
-  --color-background: var(--color-ivory);
-  --color-foreground: var(--color-charcoal);
-  
-  --color-border: var(--color-beige);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --color-cream: #f3efe6;
+  --color-paper: #faf8f3;
+  --color-ink: #102c2a;
+  --color-sea: #174c49;
+  --color-coral: #d95137;
+  --color-sand: #c8ae80;
+  --color-mist: #dce5df;
 }
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
-  
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-serif);
-  }
+:root {
+  --background: #f3efe6;
+  --foreground: #102c2a;
+  --color-background: #f3efe6;
+  --color-foreground: #102c2a;
+  --color-ivory: #faf8f3;
+  --color-charcoal: #102c2a;
+  --color-brown: #102c2a;
+  --color-gold: #d95137;
+  --color-beige: #dce5df;
+  --nav-height: 76px;
 }
 
-@layer utilities {
-  .glass {
-    @apply bg-white/30 backdrop-blur-md border border-white/20;
-  }
-  
-  .glass-dark {
-    @apply bg-black/30 backdrop-blur-md border border-white/10;
-  }
-  
-  .text-balance {
-    text-wrap: balance;
-  }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--background); }
+body {
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
-
-/* Custom Scrollbar for Lenis */
-html.lenis {
-  height: auto;
+h1, h2, h3, h4 { font-family: var(--font-serif); }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--color-coral);
+  outline-offset: 4px;
 }
+::selection { background: var(--color-coral); color: white; }
 
-.lenis.lenis-smooth {
-  scroll-behavior: auto;
+.container-shell { width: min(100% - 2rem, 80rem); margin-inline: auto; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
 }
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-scrolling iframe {
+.eyebrow::before { content: ""; width: 1.75rem; height: 1px; background: currentColor; opacity: .7; }
+h1.display-title { font-size: clamp(3.6rem, 10vw, 8.5rem); line-height: .78; letter-spacing: -.055em; }
+h2.section-title { font-size: clamp(2.8rem, 6vw, 5.8rem); line-height: .9; letter-spacing: -.045em; }
+.paper-grain { position: relative; isolation: isolate; }
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
+  opacity: .18;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+}
+.rule { height: 1px; background: currentColor; opacity: .18; }
+.marquee-track { animation: marquee 28s linear infinite; width: max-content; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.page-enter { animation: page-enter .65s cubic-bezier(.22,1,.36,1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(14px); } }
+
+.lenis.lenis-smooth { scroll-behavior: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-scrolling iframe { pointer-events: none; }
+
+@media (max-width: 767px) {
+  :root { --nav-height: 68px; }
+  .container-shell { width: min(100% - 1.5rem, 80rem); }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
 }

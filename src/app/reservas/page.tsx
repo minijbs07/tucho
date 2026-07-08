@@ -1,56 +1,33 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useLanguage } from "@/components/LanguageContext";
-import Footer from "@/components/Footer";
+import Image from "next/image";
+import { Clock3, MapPin, Phone, ShoppingBag } from "lucide-react";
 import AvailabilityCalendar from "@/components/AvailabilityCalendar";
+import Footer from "@/components/Footer";
+import { useLanguage } from "@/components/LanguageContext";
 
 export default function ReservasPage() {
   const { t } = useLanguage();
-
   return (
-    <main className="w-full min-h-screen bg-[var(--color-ivory)] pt-32">
-      <div className="container mx-auto max-w-6xl px-6 pb-32">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          className="text-center mb-16"
-        >
-          <p className="text-[var(--color-gold)] tracking-[0.2em] uppercase text-sm mb-4 font-medium">Reservas</p>
-          <h1 className="font-serif text-5xl md:text-6xl text-[var(--color-brown)] mb-8">{t("home_reservations")}</h1>
-          <div className="w-12 h-[1px] bg-[var(--color-brown)] mx-auto" />
-        </motion.div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="space-y-8"
-          >
-            <h2 className="font-serif text-3xl text-[var(--color-brown)] mb-6">Disponibilidad en tiempo real</h2>
-            <p className="text-lg text-[var(--color-charcoal)]/80 font-light leading-relaxed mb-8">
-              Consulta nuestro calendario para conocer la disponibilidad actual. Para realizar una reserva, por favor contáctanos por teléfono. Estaremos encantados de atenderte y preparar tu mesa con el mayor de los cuidados.
-            </p>
-            <div className="bg-[var(--color-beige)]/30 p-8 border border-[var(--color-beige)]">
-              <h3 className="font-serif text-xl text-[var(--color-brown)] mb-4">Contacto Directo</h3>
-              <ul className="space-y-4 font-light">
-                <li><a href="tel:+34942336177" className="text-lg hover:text-[var(--color-gold)] transition-colors">{t("home_phone_landline")}: 942 336 177</a></li>
-                <li><a href="tel:+34673752220" className="text-lg hover:text-[var(--color-gold)] transition-colors">{t("home_phone_mobile")}: 673 752 220</a></li>
-              </ul>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-          >
-            <AvailabilityCalendar />
-          </motion.div>
+    <main className="page-enter bg-[#f3efe6] text-[#102c2a]">
+      <section className="relative overflow-hidden bg-[#102c2a] pb-20 pt-32 text-white md:pb-28 md:pt-44">
+        <Image src="/tucho/images/restaurant/space-5.jpg" alt="Mesa preparada en La Tucho" fill preload sizes="100vw" className="object-cover opacity-20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#102c2a] via-[#102c2a]/85 to-[#102c2a]/45" />
+        <div className="container-shell relative grid gap-12 lg:grid-cols-[.85fr_1.15fr] lg:items-end">
+          <div><p className="eyebrow mb-7 text-[#f1c994]">{t("booking_eyebrow")}</p><h1 className="display-title">{t("booking_title_1")}<br /><em className="font-normal text-[#e7684f]">{t("booking_title_2")}</em></h1><p className="mt-8 max-w-lg text-base leading-relaxed text-white/65">{t("booking_desc")}</p></div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <a href="tel:+34942336177" className="group rounded-[1.5rem] bg-[#e7684f] p-6 transition hover:-translate-y-1"><Phone className="mb-10 h-6 w-6" /><p className="text-[.6rem] font-bold uppercase tracking-[.16em] text-[#102c2a]/65">{t("tab_home") === "Inicio" ? "Reservas" : t("tab_home") === "Start" ? "Reservierungen" : t("tab_home") === "Home" ? "Reservations" : "Réservations"}</p><p className="mt-2 font-serif text-3xl">942 33 61 77</p><span className="mt-5 block text-xs font-bold uppercase tracking-[.12em]">{t("booking_call_now")}</span></a>
+            <a href="tel:+34673752220" className="group rounded-[1.5rem] border border-white/20 bg-white/5 p-6 backdrop-blur-sm transition hover:-translate-y-1 hover:bg-white/10"><ShoppingBag className="mb-10 h-6 w-6 text-[#f1c994]" /><p className="text-[.6rem] font-bold uppercase tracking-[.16em] text-white/45">{t("booking_takeaway")}</p><p className="mt-2 font-serif text-3xl">673 75 22 20</p><span className="mt-5 block text-xs text-white/60">{t("booking_takeaway_note")}</span></a>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section className="paper-grain py-20 md:py-28">
+        <div className="container-shell grid gap-14 lg:grid-cols-[.75fr_1.25fr] lg:items-start lg:gap-20">
+          <div><p className="eyebrow mb-6 text-[#d95137]">{t("booking_info_eyebrow")}</p><h2 className="section-title">{t("booking_info_title_1")}<br /><em className="font-normal text-[#174c49]">{t("booking_info_title_2")}</em></h2><p className="mt-7 max-w-md text-sm leading-7 text-[#102c2a]/65">{t("booking_info_desc")}</p><div className="mt-10 grid gap-5 border-t border-[#102c2a]/15 pt-7 text-sm"><div className="flex gap-3"><MapPin className="h-5 w-5 shrink-0 text-[#d95137]" /><p><strong className="block">Corbán, Santander</strong><span className="text-[#102c2a]/55">C/ San Román, 12 · 39012</span></p></div><div className="flex gap-3"><Clock3 className="h-5 w-5 shrink-0 text-[#d95137]" /><p><strong className="block">{t("booking_hours_title")}</strong><span className="text-[#102c2a]/55">{t("booking_hours_desc")}</span></p></div></div></div>
+          <AvailabilityCalendar />
+        </div>
+      </section>
       <Footer />
     </main>
   );

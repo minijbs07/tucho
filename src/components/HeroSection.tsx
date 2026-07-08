@@ -1,78 +1,36 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useLanguage } from "./LanguageContext";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowDownRight, Phone } from "lucide-react";
+import { useLanguage } from "./LanguageContext";
 
 export default function HeroSection() {
   const { t } = useLanguage();
-  const ref = useRef(null);
-  
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
   return (
-    <section ref={ref} className="relative h-screen w-full overflow-hidden flex items-center justify-center bg-black">
-      <motion.div style={{ y, opacity }} className="absolute inset-0 w-full h-full">
-        {/* Usamos una de las imágenes originales */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-110 motion-safe:animate-slow-zoom"
-          style={{ backgroundImage: "url('https://latucho.com.es/wp-content/uploads/2021/04/la-tucho-restaurante.jpg')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-[#1c1c1c]/90" />
-      </motion.div>
+    <section className="relative min-h-[100svh] overflow-hidden bg-[#102c2a] text-white">
+      <div className="absolute inset-0">
+        <Image src="/tucho/images/restaurant/space-1.jpg" alt="Fachada del restaurante La Tucho en Corbán" fill preload sizes="(max-width: 767px) 100vw, 1px" className="object-cover object-[50%_45%] md:hidden" />
+        <Image src="/tucho/images/restaurant/exterior.jpg" alt="Fachada del restaurante La Tucho en Corbán" fill preload sizes="(min-width: 768px) 100vw, 1px" className="hidden object-cover object-center md:block" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(4,22,21,.28)_0%,rgba(4,22,21,.22)_35%,rgba(4,22,21,.92)_100%)] md:bg-[linear-gradient(90deg,rgba(4,22,21,.88)_0%,rgba(4,22,21,.48)_48%,rgba(4,22,21,.22)_100%)]" />
+      </div>
 
-      <div className="relative z-10 text-center px-6 max-w-4xl mx-auto mt-20 flex flex-col items-center">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.2 }}
-          className="text-[var(--color-gold)] tracking-[0.2em] text-sm md:text-base uppercase mb-6"
-        >
-          {t("home_subtitle")}
-        </motion.p>
-        
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, delay: 0.4 }}
-          className="text-5xl md:text-7xl lg:text-8xl font-serif text-white mb-8 leading-tight font-medium"
-        >
-          La Tucho
-        </motion.h1>
-        
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.6 }}
-          className="text-lg md:text-2xl text-white/80 font-light mb-12 max-w-2xl text-balance"
-        >
-          {t("hero_title")}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.8 }}
-          className="flex flex-col sm:flex-row gap-6"
-        >
-          <Link href="/reservas" className="group relative px-8 py-4 bg-white text-black font-medium tracking-wide uppercase text-sm overflow-hidden flex items-center justify-center gap-2">
-            <span className="relative z-10 transition-colors group-hover:text-white">{t("book_table")}</span>
-            <ArrowRight className="w-4 h-4 relative z-10 transition-colors group-hover:text-white" />
-            <div className="absolute inset-0 bg-[var(--color-brown)] translate-y-[100%] group-hover:translate-y-0 transition-transform duration-500 ease-out" />
-          </Link>
-          
-          <Link href="/carta" className="group relative px-8 py-4 border border-white/30 text-white font-medium tracking-wide uppercase text-sm flex items-center justify-center hover:border-white transition-colors">
-            <span>{t("home_cta")}</span>
-          </Link>
+      <div className="container-shell relative flex min-h-[100svh] flex-col justify-end pb-10 pt-28 md:justify-center md:pb-16 md:pt-32">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }} className="max-w-5xl">
+          <p className="eyebrow mb-7 text-[#f1c994]">{t("home_subtitle")}</p>
+          <h1 className="display-title max-w-[10ch] text-white">{t("hero_title_1")}<br /><em className="font-normal text-[#f1c994]">{t("hero_title_2")}</em></h1>
+          <div className="mt-8 grid gap-6 md:mt-10 md:grid-cols-[minmax(0,32rem)_auto] md:items-end md:gap-12">
+            <p className="max-w-lg text-base leading-relaxed text-white/78 md:text-lg">{t("hero_desc")}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/carta" className="inline-flex min-h-13 items-center gap-3 rounded-full bg-[#e7684f] px-6 text-xs font-bold uppercase tracking-[.15em] transition hover:bg-white hover:text-[#102c2a]">{t("home_cta")} <ArrowDownRight className="h-4 w-4" /></Link>
+              <a href="tel:+34942336177" className="inline-flex min-h-13 items-center gap-3 rounded-full border border-white/35 px-6 text-xs font-bold uppercase tracking-[.15em] backdrop-blur-sm transition hover:bg-white hover:text-[#102c2a]"><Phone className="h-4 w-4" /> {t("book_table")}</a>
+            </div>
+          </div>
         </motion.div>
+        <div className="mt-9 flex items-center justify-between border-t border-white/20 pt-4 text-[.62rem] font-bold uppercase tracking-[.16em] text-white/55 md:absolute md:inset-x-0 md:bottom-7 md:mx-auto md:w-[min(100%-4rem,80rem)]">
+          <span>{t("hero_tag_1")}</span><span>{t("hero_tag_2")}</span>
+        </div>
       </div>
     </section>
   );

@@ -1,66 +1,35 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { useLanguage } from "@/components/LanguageContext";
-import { wineData } from "@/lib/data";
+import { Grape } from "lucide-react";
 import Footer from "@/components/Footer";
-import { Grape, Award, Sailboat, PartyPopper } from "lucide-react";
+import { useLanguage } from "@/components/LanguageContext";
+import { wineGroups } from "@/lib/data";
 
 export default function VinosPage() {
   const { lang, t } = useLanguage();
-
-  const riojas = wineData.filter((item) => item.category === "riojas");
-  const reservas = wineData.filter((item) => item.category === "reservas");
-  const albarinos = wineData.filter((item) => item.category === "albarinos");
-  const cavas = wineData.filter((item) => item.category === "cavas");
-
-  const Section = ({ id, title, icon: Icon, items }: { id: string; title: string; icon: any; items: typeof wineData }) => (
-    <div className="mb-20">
-      <div className="flex items-center gap-4 mb-10 border-b border-[var(--color-beige)] pb-4">
-        <Icon className="w-6 h-6 text-[var(--color-gold)]" />
-        <h2 className="font-serif text-2xl md:text-3xl text-[var(--color-brown)]">{title}</h2>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {items.map((item, i) => (
-          <motion.div 
-            key={item.id}
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: i * 0.05 }}
-            className="flex justify-between items-center py-4 border-b border-[var(--color-beige)]/50 group"
-          >
-            <span className="font-serif text-lg text-[var(--color-charcoal)] group-hover:text-[var(--color-gold)] transition-colors">
-              {item.name[lang] || item.name.es}
-            </span>
-            <span className="font-medium text-[var(--color-brown)]">{item.price}</span>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
-    <main className="w-full min-h-screen bg-[var(--color-beige)]/20 pt-32">
-      <div className="container mx-auto max-w-5xl px-6 pb-32">
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          className="text-center mb-20"
-        >
-          <p className="text-[var(--color-gold)] tracking-[0.2em] uppercase text-sm mb-4 font-medium">Bodega</p>
-          <h1 className="font-serif text-5xl md:text-6xl text-[var(--color-brown)] mb-8">{t("wine_title")}</h1>
-          <div className="w-12 h-[1px] bg-[var(--color-brown)] mx-auto" />
-        </motion.div>
+    <main className="page-enter bg-[#102c2a] text-white">
+      <header className="relative min-h-[72svh] overflow-hidden pt-32 md:pt-44">
+        <Image src="/tucho/images/restaurant/space-5.jpg" alt="Mesa preparada en La Tucho" fill preload sizes="100vw" className="object-cover opacity-30" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#102c2a_0%,rgba(16,44,42,.76)_52%,rgba(16,44,42,.45)_100%)]" />
+        <div className="container-shell relative flex min-h-[52svh] items-end pb-16 md:pb-24">
+          <div><p className="eyebrow mb-7 text-[#f1c994]">{t("wine_eyebrow")}</p><h1 className="display-title">{t("wine_title_1")}<br /><em className="font-normal text-[#e7684f]">{t("wine_title_2")}</em></h1><p className="mt-8 max-w-xl text-base leading-relaxed text-white/65">{t("wine_desc")}</p></div>
+        </div>
+      </header>
 
-        <Section id="riojas" title={t("wine_section_riojas")} icon={Grape} items={riojas} />
-        <Section id="reservas" title={t("wine_section_reservas")} icon={Award} items={reservas} />
-        <Section id="albarinos" title={t("wine_section_albarinos")} icon={Sailboat} items={albarinos} />
-        <Section id="cavas" title={t("wine_section_cavas")} icon={PartyPopper} items={cavas} />
-
-        <div className="text-center mt-12 py-8 border-t border-[var(--color-beige)] text-[var(--color-charcoal)]/60 font-light text-sm tracking-wide">
-          {t("wine_footer")}
+      <div className="bg-[#f3efe6] py-20 text-[#102c2a] md:py-28">
+        <div className="container-shell">
+          {wineGroups.map((group, groupIndex) => (
+            <section key={group.id} className="grid gap-8 border-t border-[#102c2a]/15 py-14 md:grid-cols-[.34fr_.66fr] md:py-20">
+              <div><div className="flex items-center gap-3 text-[#d95137]"><Grape className="h-4 w-4" /><span className="text-[.6rem] font-bold uppercase tracking-[.16em]">{t("wine_selection")} 0{groupIndex + 1}</span></div><h2 className="mt-5 font-serif text-4xl leading-none md:text-5xl">{group.title[lang as keyof typeof group.title] ?? group.title.es}</h2></div>
+              <div className="grid gap-x-10 sm:grid-cols-2">
+                {group.wines.map((wine, index) => <motion.div key={`${group.id}-${wine.name}`} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index * .025, .15) }} className="flex items-baseline justify-between gap-5 border-t border-[#102c2a]/12 py-4"><h3 className="font-serif text-xl">{wine.name}</h3><span className="shrink-0 text-xs font-bold tabular-nums text-[#174c49]">{wine.price}</span></motion.div>)}
+              </div>
+            </section>
+          ))}
+          <p className="border-t border-[#102c2a]/15 pt-6 text-xs text-[#102c2a]/55">{t("wine_footer_note")}</p>
         </div>
       </div>
       <Footer />

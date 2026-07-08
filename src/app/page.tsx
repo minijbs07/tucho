@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="w-full flex flex-col min-h-screen">
+    <main className="min-h-screen w-full">
       <HeroSection />
       <StorySection />
       <MenuPreview />

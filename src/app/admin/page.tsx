@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight, LogOut, Check, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function AdminPage() {
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("tucho@admin.com");
   const [password, setPassword] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -23,33 +23,26 @@ export default function AdminPage() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
       setIsLoggedIn(!!user);
       if (user) {
-        loadData();
+        try {
+          const docSnap = await getDoc(doc(db, "disponibilidad", "calendario"));
+          if (docSnap.exists()) setAvailability(docSnap.data() as Record<string, string>);
+        } catch (loadError) {
+          console.error(loadError);
+        }
       }
     });
     return () => unsubscribe();
   }, []);
-
-  const loadData = async () => {
-    try {
-      const docRef = doc(db, "disponibilidad", "calendario");
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        setAvailability(docSnap.data() as Record<string, string>);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await signInWithEmailAndPassword(auth, email, password);
       setError("");
-    } catch (err) {
+    } catch {
       setError(t("admin_login_error"));
     }
   };

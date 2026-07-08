@@ -1,110 +1,47 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { doc, onSnapshot } from "firebase/firestore";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 import { db } from "@/lib/firebase";
-import { doc, getDoc, onSnapshot } from "firebase/firestore";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function AvailabilityCalendar() {
   const { lang, t } = useLanguage();
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(() => new Date());
   const [availability, setAvailability] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsub = onSnapshot(doc(db, "disponibilidad", "calendario"), (doc) => {
-      if (doc.exists()) {
-        setAvailability(doc.data() as Record<string, string>);
-      }
-      setLoading(false);
-    });
-    return () => unsub();
-  }, []);
-
-  const changeMonth = (offset: number) => {
-    const newDate = new Date(currentDate);
-    newDate.setMonth(currentDate.getMonth() + offset);
-    setCurrentDate(newDate);
-  };
-
-  const getMonthName = (date: Date) => {
-    return date.toLocaleString(lang === "es" ? "es-ES" : lang === "en" ? "en-US" : lang, { month: "long" });
-  };
+  useEffect(() => onSnapshot(doc(db, "disponibilidad", "calendario"), (snapshot) => {
+    setAvailability(snapshot.exists() ? snapshot.data() as Record<string, string> : {});
+    setLoading(false);
+  }, () => setLoading(false)), []);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
-  
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startOffset = firstDay === 0 ? 6 : firstDay - 1;
-
-  const days = [];
-  for (let i = 0; i < startOffset; i++) {
-    days.push(null);
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-    days.push({ day: i, isoDate });
-  }
-
-  const todayStr = new Date().toISOString().split('T')[0];
-
-  const getDotColor = (status: string) => {
-    if (status === "green") return "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]";
-    if (status === "orange") return "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]";
-    if (status === "red") return "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]";
-    return "";
-  };
+  const days: Array<{ day: number; isoDate: string } | null> = Array.from({ length: startOffset }, () => null);
+  for (let day = 1; day <= daysInMonth; day += 1) days.push({ day, isoDate: `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` });
+  const locale = lang === "en" ? "en-US" : lang === "de" ? "de-DE" : lang === "fr" ? "fr-FR" : "es-ES";
+  const today = new Date().toLocaleDateString("sv-SE");
+  const monthName = currentDate.toLocaleString(locale, { month: "long" });
 
   return (
-    <div className="w-full max-w-2xl mx-auto bg-white/50 backdrop-blur-sm border border-[var(--color-beige)] p-8 shadow-sm">
-      <div className="flex justify-between items-center mb-8">
-        <button onClick={() => changeMonth(-1)} className="p-2 hover:text-[var(--color-gold)] transition-colors">
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-        <h3 className="font-serif text-2xl uppercase tracking-widest text-[var(--color-brown)]">
-          {getMonthName(currentDate)} {year}
-        </h3>
-        <button onClick={() => changeMonth(1)} className="p-2 hover:text-[var(--color-gold)] transition-colors">
-          <ChevronRight className="w-6 h-6" />
-        </button>
+    <div className="rounded-[1.5rem] bg-[#faf8f3] p-5 text-[#102c2a] shadow-[0_28px_70px_rgba(2,22,21,.15)] sm:p-8">
+      <div className="mb-7 flex items-center justify-between">
+        <button type="button" aria-label={t("calendar_prev_month")} onClick={() => setCurrentDate(new Date(year, month - 1))} className="grid h-11 w-11 place-items-center rounded-full border border-[#102c2a]/15 transition hover:bg-[#102c2a] hover:text-white"><ChevronLeft className="h-5 w-5" /></button>
+        <div className="text-center"><p className="text-[.58rem] font-bold uppercase tracking-[.16em] text-[#d95137]">{t("calendar_kicker")}</p><h3 className="mt-1 font-serif text-2xl capitalize">{monthName} {year}</h3></div>
+        <button type="button" aria-label={t("calendar_next_month")} onClick={() => setCurrentDate(new Date(year, month + 1))} className="grid h-11 w-11 place-items-center rounded-full border border-[#102c2a]/15 transition hover:bg-[#102c2a] hover:text-white"><ChevronRight className="h-5 w-5" /></button>
       </div>
-
-      <div className="grid grid-cols-7 gap-2 text-center mb-4 text-sm font-medium text-[var(--color-charcoal)]/60">
-        <div>{t("day_mon")}</div><div>{t("day_tue")}</div><div>{t("day_wed")}</div>
-        <div>{t("day_thu")}</div><div>{t("day_fri")}</div><div>{t("day_sat")}</div><div>{t("day_sun")}</div>
+      <div className="grid grid-cols-7 text-center text-[.6rem] font-bold uppercase tracking-[.08em] text-[#102c2a]/45"><span>{t("day_mon")}</span><span>{t("day_tue")}</span><span>{t("day_wed")}</span><span>{t("day_thu")}</span><span>{t("day_fri")}</span><span>{t("day_sat")}</span><span>{t("day_sun")}</span></div>
+      <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-2">
+        {days.map((item, index) => <div key={item?.isoDate ?? `empty-${index}`} className="relative grid aspect-square place-items-center rounded-full text-sm sm:text-base">{item && <><span className={cn("relative z-10", item.isoDate === today && "font-bold text-[#d95137]")}>{item.day}</span>{item.isoDate === today && <span className="absolute inset-1 rounded-full border border-[#d95137]/35" />}{availability[item.isoDate] && <span aria-label={availability[item.isoDate] === "green" ? t("legend_high") : availability[item.isoDate] === "orange" ? t("legend_low") : t("legend_full")} className={cn("absolute bottom-1 h-1.5 w-1.5 rounded-full", availability[item.isoDate] === "green" ? "bg-emerald-500" : availability[item.isoDate] === "orange" ? "bg-amber-500" : "bg-[#d95137]")} />}</>}</div>)}
       </div>
-
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((item, index) => (
-          <div key={index} className="aspect-square flex flex-col items-center justify-center relative">
-            {item && (
-              <>
-                <span className={cn(
-                  "text-lg z-10 font-light",
-                  item.isoDate === todayStr ? "font-medium text-[var(--color-gold)]" : "text-[var(--color-charcoal)]"
-                )}>
-                  {item.day}
-                </span>
-                {item.isoDate === todayStr && (
-                  <div className="absolute inset-2 border border-[var(--color-gold)] rounded-full z-0 opacity-20" />
-                )}
-                {availability[item.isoDate] && (
-                  <div className={cn("w-2 h-2 rounded-full absolute bottom-2 z-10", getDotColor(availability[item.isoDate]))} />
-                )}
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div className="flex justify-center gap-6 mt-8 pt-8 border-t border-[var(--color-beige)] text-sm font-light">
-        <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"/>{t("legend_high")}</div>
-        <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"/>{t("legend_low")}</div>
-        <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]"/>{t("legend_full")}</div>
-      </div>
+      {loading ? <p className="mt-7 text-center text-xs text-[#102c2a]/45">{t("calendar_loading")}</p> : <div className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-[#102c2a]/10 pt-5 text-[.65rem] text-[#102c2a]/60"><span className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-emerald-500" />{t("legend_high")}</span><span className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-amber-500" />{t("legend_low")}</span><span className="flex items-center gap-2"><i className="h-2 w-2 rounded-full bg-[#d95137]" />{t("legend_full")}</span></div>}
+      <p className="mt-5 text-center text-[.65rem] leading-relaxed text-[#102c2a]/45">{t("calendar_note")}</p>
     </div>
   );
 }

@@ -1,16 +1,16 @@
-# 🏛️ La Tucho - Restaurante Premium
+# La Tucho · El Cantábrico a la mesa
 
 ![La Tucho Banner](https://latucho.com.es/wp-content/uploads/2021/04/la-tucho-restaurante.jpg)
 
-### [Visitar Web](https://minijbs07.github.io/tucho/)
+### [Visitar web](https://javib.es/tucho/)
 
-Reinvención digital de **La Tucho**, el emblemático restaurante de Santander especializado en producto fresco del Cantábrico y carnes nobles. Este proyecto transforma una web estática tradicional en una experiencia inmersiva de **"Quiet Luxury"**, combinando minimalismo moderno con la tradición cántabra.
+Experiencia digital de **La Tucho**, restaurante de Corbán (Santander) especializado en producto fresco del Cantábrico, carnes seleccionadas y postres caseros.
 
 ---
 
 ## ✨ Características Principales
 
-- 🌊 **Diseño Editorial Premium:** Estética inspirada en Apple.com y hoteles boutique (Aman, Casa Cook).
+- 🌊 **Diseño editorial atlántico:** Identidad propia construida alrededor de producto, mar y sobremesa.
 - 📱 **Mobile-First Experience:** Navegación fluida y adaptativa para dispositivos móviles.
 - 🌍 **Multiidioma (i18n):** Soporte completo para Español, Inglés, Francés y Alemán.
 - 🍷 **Bodega & Carta Digital:** Visualización elegante de la oferta gastronómica y de vinos.
@@ -19,7 +19,7 @@ Reinvención digital de **La Tucho**, el emblemático restaurante de Santander e
 
 ## 🛠️ Stack Tecnológico
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
 - **Lenguaje:** TypeScript
 - **Estilos:** Tailwind CSS v4
 - **Animaciones:** Framer Motion + GSAP
@@ -29,9 +29,9 @@ Reinvención digital de **La Tucho**, el emblemático restaurante de Santander e
 
 ## 🎨 Paleta de Colores & Diseño
 
-- **Warm Ivory (#FAF7F2):** Pureza y espacio.
-- **Deep Brown (#3A2416):** Elegancia y tradición cántabra.
-- **Muted Gold (#B08A57):** Detalles de distinción.
+- **Ink (#102C2A):** Verde tinta atlántico.
+- **Cream (#F3EFE6):** Papel cálido.
+- **Coral (#D95137):** Acento gastronómico.
 - **Tipografía Serif:** Cormorant Garamond (Elegancia display).
 - **Tipografía Sans:** Inter (Claridad moderna).
 
