@@ -699,7 +699,8 @@ canvas[data-ready="true"] + .backup {
     width: min(15vw, 8svh);
   }
 }
-.menuPage .listing li {
+.menuPage .listing li,
+.winePage .listing li {
   padding: 0;
   animation: none;
 }
@@ -721,10 +722,10 @@ canvas[data-ready="true"] + .backup {
 .dishButton:focus-visible img {
   transform: rotate(15deg) scale(1.1);
 }
-.dishButton svg {
+.dishButton > .lucide {
   transition: rotate 0.4s;
 }
-.dishButton:hover svg {
+.dishButton:hover > .lucide {
   rotate: 90deg;
 }
 .viewer {
@@ -952,5 +953,96 @@ canvas[data-ready="true"] + .backup {
   }
   .dishPhoto::after {
     width: min(73vw, 39dvh);
+  }
+}
+.wineThumb {
+  height: 92px;
+  width: 40px;
+  justify-self: center;
+  filter: drop-shadow(1px 5px 3px #06182833);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dishButton:is(:hover, :focus-visible) .wineThumb {
+  transform: rotate(-9deg) scale(1.09);
+}
+.pour {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 42% 88%, #ffecd940, transparent 46%),
+    linear-gradient(180deg, transparent 74%, #0a010430 82%, #0005),
+    radial-gradient(ellipse at 46% 52%, var(--glow), var(--rim) 81%);
+}
+.ruby {
+  --glow: #b84b56;
+  --rim: #33081d;
+}
+.pearl {
+  --glow: #579d9e;
+  --rim: #08283c;
+}
+.gold {
+  --glow: #c38a46;
+  --rim: #43201b;
+}
+.pour > svg {
+  width: 100%;
+  height: auto;
+}
+.viewer .replay {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: white;
+  background: #14081738;
+  border-color: #fff6;
+}
+.viewer .replay:hover {
+  background: #14081799;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bead {
+    animation: riseBead linear infinite;
+  }
+  @keyframes riseBead {
+    from {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    40% {
+      opacity: 0.9;
+    }
+    to {
+      transform: translateY(-53px);
+      opacity: 0;
+    }
+  }
+  .pour > svg {
+    animation: arriveWine 0.54s cubic-bezier(0.22, 0.74, 0.3, 1);
+  }
+  @keyframes arriveWine {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.92);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .pour > svg {
+    height: min(44dvh, 91vw);
+  }
+  .wineThumb {
+    height: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .viewer .replay {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bead {
+    display: none;
   }
 }

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { X, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 import { house } from "@/lib/house";
-import { menuData, LocalizedText } from "@/lib/data";
+import Pour from "./Pour";
+import { wineGroups, menuData, LocalizedText } from "@/lib/data";
 
 export function plate(id: string) {
   return "/tucho/images/dishes/" + id + ".webp";
@@ -16,12 +17,32 @@ const notes = {
   fr: "Illustration générée par IA. La présentation peut varier.",
   de: "KI-Abbildung. Das Gericht kann anders angerichtet sein.",
 };
-export default function DishViewer({
+const wineNotes = {
+  es: [
+    "Fotografía orientativa. La etiqueta y la añada pueden variar.",
+    "Txomin Etxaniz como ejemplo. Consulta la marca disponible.",
+  ],
+  en: [
+    "Reference photo. Label and vintage may vary.",
+    "Txomin Etxaniz shown as an example. Ask which brand is available.",
+  ],
+  de: [
+    "Beispielfoto. Etikett und Jahrgang können abweichen.",
+    "Txomin Etxaniz als Beispiel. Bitte nach der verfügbaren Marke fragen.",
+  ],
+  fr: [
+    "Photo indicative. L’étiquette et le millésime peuvent varier.",
+    "Txomin Etxaniz à titre d’exemple. Demandez la marque disponible.",
+  ],
+};
+export default function ItemViewer({
+  wine,
   ids,
   initial,
   origin,
   close,
 }: {
+  wine: boolean;
   ids: string[];
   initial: string;
   origin: HTMLElement;
@@ -32,7 +53,13 @@ export default function DishViewer({
     c = house(lang),
     key = lang as keyof LocalizedText;
   const [index, select] = useState(ids.indexOf(initial));
-  const dish = menuData.find((d) => d.id === ids[index])!;
+  const id = ids[index];
+  const group = wine
+    ? wineGroups.find((g) => g.wines.some((w) => w.id === id))
+    : undefined;
+  const bottle = group?.wines.find((w) => w.id === id);
+  const dish = wine ? undefined : menuData.find((d) => d.id === id);
+  const title = group ? group.title[key] : t("menu_section_" + dish?.category);
   const direction = useRef(0),
     start = useRef(0);
   function step(n: number) {
@@ -51,7 +78,7 @@ export default function DishViewer({
     };
   }, [origin]);
   useLayoutEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (wine || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const photo = dialog.current!.querySelector("img")!;
     const a = origin.querySelector("img")!.getBoundingClientRect(),
       b = photo.getBoundingClientRect();
@@ -81,7 +108,7 @@ export default function DishViewer({
         fill: "backwards",
       },
     );
-  }, [index, origin]);
+  }, [index, origin, wine]);
   return (
     <dialog
       ref={dialog}
@@ -106,24 +133,30 @@ export default function DishViewer({
         <button className="dismiss" aria-label={c.close} onClick={close}>
           <X />
         </button>
-        <div className="dishPhoto">
-          <Image
-            key={dish.id}
-            src={plate(dish.id)}
-            width={420}
-            height={420}
-            loading="eager"
-            alt={dish.name[key]}
-          />
-        </div>
+        {group ? (
+          <Pour id={id} category={group.id} />
+        ) : (
+          dish && (
+            <div className="dishPhoto">
+              <Image
+                key={id}
+                src={plate(dish.id)}
+                width={420}
+                height={420}
+                loading="eager"
+                alt={dish.name[key]}
+              />
+            </div>
+          )
+        )}
         <div className="dishInfo">
-          <div key={dish.id} aria-live="polite">
+          <div key={id} aria-live="polite">
             <p className="label">
-              {t("menu_section_" + dish.category)} · {index + 1} / {ids.length}
+              {title} · {index + 1} / {ids.length}
             </p>
-            <h2 id="dishTitle">{dish.name[key]}</h2>
-            {dish.desc && <p>{dish.desc[key]}</p>}
-            <strong>{dish.price}</strong>
+            <h2 id="dishTitle">{bottle?.name ?? dish?.name[key]}</h2>
+            {dish?.desc && <p>{dish.desc[key]}</p>}
+            <strong>{bottle?.price ?? dish?.price}</strong>
           </div>
           <div className="dishActions">
             <Link href="/reservas" className="pill" onClick={close}>
@@ -141,7 +174,11 @@ export default function DishViewer({
               </>
             )}
           </div>
-          <small>{notes[key]}</small>
+          <small>
+            {wine
+              ? wineNotes[key][id === "txomin-etxaniz" ? 1 : 0]
+              : notes[key]}
+          </small>
         </div>
       </article>
     </dialog>

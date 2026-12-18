@@ -1,5 +1,6 @@
 "use client";
-import DishViewer, { plate } from "./DishViewer";
+import ItemViewer, { plate } from "./ItemViewer";
+import { Bottle } from "./Pour";
 import { Plus } from "lucide-react";
 import { Cellar } from "./Cellar";
 import Scallops from "./Scallops";
@@ -25,7 +26,7 @@ export default function List({ wine = false }: { wine?: boolean }) {
     ? wineGroups.map((g) => ({
         id: g.id,
         title: g.title[key],
-        items: g.wines.map((w) => ({ ...w, desc: "", id: "" })),
+        items: g.wines.map((w) => ({ ...w, desc: "" })),
         image: "wine/" + g.id,
       }))
     : ["starters", "fish", "meats"].map((id, i) => ({
@@ -137,36 +138,36 @@ export default function List({ wine = false }: { wine?: boolean }) {
             <ul>
               {g.items.map((item) => (
                 <li key={item.name}>
-                  {item.id ? (
-                    <button
-                      className="dishButton"
-                      aria-haspopup="dialog"
-                      onClick={(e) =>
-                        show({ id: item.id, origin: e.currentTarget })
-                      }
-                    >
+                  <button
+                    className="dishButton"
+                    aria-haspopup="dialog"
+                    onClick={(e) =>
+                      show({ id: item.id, origin: e.currentTarget })
+                    }
+                  >
+                    {wine ? (
+                      <svg
+                        className="wineThumb"
+                        aria-hidden="true"
+                        viewBox="-70 0 140 380"
+                      >
+                        <Bottle id={item.id} />
+                      </svg>
+                    ) : (
                       <Image
                         width={92}
                         height={92}
                         src={plate(item.id)}
                         alt=""
                       />
-                      <span>
-                        {item.name}
-                        {item.desc && <small>{item.desc}</small>}
-                      </span>
-                      <b>{item.price}</b>
-                      <Plus size={19} />
-                    </button>
-                  ) : (
-                    <>
-                      <div>
-                        {item.name}
-                        {item.desc && <small>{item.desc}</small>}
-                      </div>
-                      <b>{item.price}</b>
-                    </>
-                  )}
+                    )}
+                    <span>
+                      {item.name}
+                      {item.desc && <small>{item.desc}</small>}
+                    </span>
+                    <b>{item.price}</b>
+                    <Plus size={19} />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -185,7 +186,8 @@ export default function List({ wine = false }: { wine?: boolean }) {
         </div>
       </div>
       {detail && (
-        <DishViewer
+        <ItemViewer
+          wine={wine}
           ids={visible.flatMap((g) => g.items.map((i) => i.id))}
           initial={detail.id}
           origin={detail.origin}
