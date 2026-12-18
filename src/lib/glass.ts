@@ -9,6 +9,7 @@ import {
   Group,
   Color,
   DoubleSide,
+  FrontSide,
   SphereGeometry,
   MeshBasicMaterial,
 } from "three";
@@ -24,11 +25,28 @@ const vertexShader = `
  varying vec3 normalView;
  varying vec3 eye;
  varying vec3 pos;
+ uniform bool liquid;
+ uniform float fillLevel;
+ uniform float slope;
+ uniform float ripple;
  void main(){
-   vec4 p=modelViewMatrix*vec4(position,1.);
-   normalView=normalMatrix*normal;
+   vec3 point=position;
+   vec3 n=normal;
+   if(liquid){
+     // The unit cylinder carries angle in xz and relative height in y.
+     // Duplicate the top edge to keep the surface normal separate from the bowl.
+     float h=.035+position.y*(fillLevel+position.x*slope+position.z*ripple);
+     float u=max(0.,1.-h);
+     float v=max(0.,h-.85);
+     float r=.976*sqrt(1.-u*u)*(1.02-.21*v*sqrt(v));
+     point=vec3(position.x*r,h,position.z*r);
+     float dr=.976*(1.02*u/sqrt(1.-u*u)-.315*sqrt(v));
+     n=uv.y>.955?vec3(-slope,1.,-ripple):vec3(position.x,-dr,position.z);
+   }
+   vec4 p=modelViewMatrix*vec4(point,1.);
+   normalView=normalMatrix*n;
    eye=-p.xyz;
-   pos=position;
+   pos=point;
    gl_Position=projectionMatrix*p;
  }`;
 const fragmentShader = `
@@ -53,7 +71,7 @@ const fragmentShader = `
    if(liquid){
      float glow=pow(max(0.,dot(N,normalize(vec3(.48,-.62,.65)))),3.);
      vec3 c=tint*(.52+glow*.92+.28*N.y+rim*.27);
-     gl_FragColor=vec4(c+vec3(1.,.75,.52)*gloss*.26,.97);
+     gl_FragColor=vec4(c+vec3(1.,.75,.52)*gloss*.26,1.);
    }else{
      gl_FragColor=vec4(mix(vec3(.51,.32,.28),vec3(1.,.96,.86),gloss),.055+.78*gloss);
    }
@@ -73,10 +91,16 @@ export function mountGlass(canvas: HTMLCanvasElement) {
     const material = new ShaderMaterial({
       vertexShader,
       fragmentShader,
-      transparent: true,
-      side: DoubleSide,
-      depthWrite: false,
-      uniforms: { tint: { value: tint }, liquid: { value: liquid } },
+      transparent: !liquid,
+      side: liquid ? FrontSide : DoubleSide,
+      depthWrite: liquid,
+      uniforms: {
+        fillLevel: { value: 1 },
+        slope: { value: 0 },
+        ripple: { value: 0 },
+        tint: { value: tint },
+        liquid: { value: liquid },
+      },
     });
     const mesh = new Mesh(new LatheGeometry(profile, 96), material);
     mesh.renderOrder = liquid ? 1 : 2;
@@ -106,18 +130,26 @@ export function mountGlass(canvas: HTMLCanvasElement) {
   );
   const steps = 32;
   const wine = lathe(
-    Array.from(
-      { length: steps + 2 },
-      (_, i) => new Vector2(i > steps ? 0 : radius(i / steps), i / steps),
-    ),
+    [
+      ...Array.from({ length: steps + 1 }, (_, i) => new Vector2(1, i / steps)),
+      new Vector2(1, 1),
+      new Vector2(0, 1),
+    ],
     true,
   );
   wine.frustumCulled = false;
-  const points = wine.geometry.attributes.position;
+  const uniforms = wine.material.uniforms;
   const bead = new SphereGeometry(0.012, 6, 6),
-    glint = new MeshBasicMaterial({ color: 0xffe6a1 });
+    glint = new MeshBasicMaterial({
+      color: 0xffe6a1,
+      transparent: true,
+      opacity: 0.8,
+      depthTest: false,
+      depthWrite: false,
+    });
   const bubbles = Array.from({ length: 44 }, () => {
     const b = new Mesh(bead, glint);
+    b.renderOrder = 1;
     glass.add(b);
     return b;
   });
@@ -133,10 +165,6 @@ export function mountGlass(canvas: HTMLCanvasElement) {
   function paint(now: number) {
     frame = 0;
     if (!active) return;
-    if (!media.matches && now - last < 1000 / 45) {
-      request();
-      return;
-    }
     const bounds = canvas.getBoundingClientRect();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -163,26 +191,10 @@ export function mountGlass(canvas: HTMLCanvasElement) {
     level += delta * (media.matches ? 1 : 1 - Math.exp(-dt * 5));
     angle += (tilt - angle) * (1 - Math.exp(-dt * 7));
     glass.rotation.z = media.matches ? 0 : angle + 0.035 * Math.sin(time * 1.3);
-    for (let j = 0; j <= 96; j++) {
-      const phi = (j / 96) * Math.PI * 2;
-      const slope =
-        -Math.sin(phi) * glass.rotation.z +
-        0.045 * Math.cos(phi + time * 5) * delta;
-      for (let i = 0; i <= steps + 1; i++) {
-        const y =
-          0.035 +
-          (Math.min(i, steps) / steps) * (level + (i > steps ? 0 : slope));
-        const r = i > steps ? 0 : radius(y) * 0.976;
-        points.setXYZ(
-          j * (steps + 2) + i,
-          r * Math.sin(phi),
-          y,
-          r * Math.cos(phi),
-        );
-      }
-    }
-    points.needsUpdate = true;
-    wine.geometry.computeVertexNormals();
+    uniforms.fillLevel.value = level;
+    uniforms.slope.value =
+      -glass.rotation.z * radius(level) + 0.045 * Math.sin(time * 5) * delta;
+    uniforms.ripple.value = 0.045 * Math.cos(time * 5) * delta;
     bubbles.forEach((b, i) => {
       b.visible = kind === "spark";
       const h = (time * (0.17 + 0.03 * (i % 6)) + i * 0.3819) % 1;

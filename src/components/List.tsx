@@ -1,4 +1,6 @@
 "use client";
+import DishViewer, { plate } from "./DishViewer";
+import { Plus } from "lucide-react";
 import { Cellar } from "./Cellar";
 import Scallops from "./Scallops";
 import { useState, useRef, useEffect } from "react";
@@ -15,12 +17,15 @@ export default function List({ wine = false }: { wine?: boolean }) {
     c = house(lang),
     key = lang as keyof LocalizedText;
   const [query, search] = useState("");
+  const [detail, show] = useState<{ id: string; origin: HTMLElement } | null>(
+    null,
+  );
   const prefix = wine ? "wine" : "menu";
   const groups = wine
     ? wineGroups.map((g) => ({
         id: g.id,
         title: g.title[key],
-        items: g.wines.map((w) => ({ ...w, desc: "" })),
+        items: g.wines.map((w) => ({ ...w, desc: "", id: "" })),
         image: "wine/" + g.id,
       }))
     : ["starters", "fish", "meats"].map((id, i) => ({
@@ -34,6 +39,7 @@ export default function List({ wine = false }: { wine?: boolean }) {
         items: menuData
           .filter((m) => m.category === id)
           .map((m) => ({
+            id: m.id,
             name: m.name[key],
             price: m.price,
             desc: m.desc?.[key],
@@ -131,11 +137,36 @@ export default function List({ wine = false }: { wine?: boolean }) {
             <ul>
               {g.items.map((item) => (
                 <li key={item.name}>
-                  <div>
-                    {item.name}
-                    {item.desc && <small>{item.desc}</small>}
-                  </div>
-                  <b>{item.price}</b>
+                  {item.id ? (
+                    <button
+                      className="dishButton"
+                      aria-haspopup="dialog"
+                      onClick={(e) =>
+                        show({ id: item.id, origin: e.currentTarget })
+                      }
+                    >
+                      <Image
+                        width={92}
+                        height={92}
+                        src={plate(item.id)}
+                        alt=""
+                      />
+                      <span>
+                        {item.name}
+                        {item.desc && <small>{item.desc}</small>}
+                      </span>
+                      <b>{item.price}</b>
+                      <Plus size={19} />
+                    </button>
+                  ) : (
+                    <>
+                      <div>
+                        {item.name}
+                        {item.desc && <small>{item.desc}</small>}
+                      </div>
+                      <b>{item.price}</b>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
@@ -153,6 +184,14 @@ export default function List({ wine = false }: { wine?: boolean }) {
           </Link>
         </div>
       </div>
+      {detail && (
+        <DishViewer
+          ids={visible.flatMap((g) => g.items.map((i) => i.id))}
+          initial={detail.id}
+          origin={detail.origin}
+          close={() => show(null)}
+        />
+      )}
     </main>
   );
 }

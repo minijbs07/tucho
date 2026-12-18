@@ -8,8 +8,7 @@
   --line: #0b25572b;
 }
 header {
-  background: #f8f9f4ec;
-  backdrop-filter: blur(20px);
+  background: var(--paper);
 }
 header .pill,
 .hero .links .pill {
@@ -29,7 +28,7 @@ header nav a[aria-current]:after {
     linear-gradient(180deg, var(--paper), #f5fbff 52%, #c2e0fa);
 }
 .ink {
-  background: radial-gradient(circle at 75% 38%, #174b99, #061b47 70%);
+  background: radial-gradient(circle, #174b99, #061b47 50%);
 }
 .hero h1,
 .shellScene h1,
@@ -468,10 +467,10 @@ canvas[data-ready="true"] + .backup {
     @keyframes reveal {
       from {
         translate: 0 8%;
-        clip-path: inset(0 0 100%);
+        opacity: 0.75;
       }
       to {
-        clip-path: inset(0);
+        opacity: 1;
       }
     }
   }
@@ -698,5 +697,260 @@ canvas[data-ready="true"] + .backup {
     right: 3%;
     top: 3%;
     width: min(15vw, 8svh);
+  }
+}
+.menuPage .listing li {
+  padding: 0;
+  animation: none;
+}
+.dishButton {
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(72px, 6.6vw, 104px) 1fr auto auto;
+  gap: clamp(10px, 1.35vw, 22px);
+  width: 100%;
+  text-align: left;
+  padding-block: 12px;
+}
+.dishButton img {
+  width: 100%;
+  filter: drop-shadow(0 4px 4px #07173726);
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dishButton:hover img,
+.dishButton:focus-visible img {
+  transform: rotate(15deg) scale(1.1);
+}
+.dishButton svg {
+  transition: rotate 0.4s;
+}
+.dishButton:hover svg {
+  rotate: 90deg;
+}
+.viewer {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  border: 0;
+  max-height: 92dvh;
+  background: transparent;
+  color: var(--ink);
+  width: min(94vw, 990px);
+  overflow: visible;
+}
+.viewer::backdrop {
+  background: #031635c9;
+  backdrop-filter: blur(10px);
+}
+.viewer article {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  background: var(--paper);
+  border-radius: 28px;
+  max-height: 91dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewer button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.viewer button:hover {
+  color: white;
+  background: var(--ink);
+}
+.viewer .dismiss {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+}
+.dishPhoto {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #4878eb, #123caa);
+  padding: 9%;
+  min-height: 360px;
+  isolation: isolate;
+}
+.dishPhoto img {
+  width: 100%;
+  filter: drop-shadow(0 18px 15px #03123666);
+}
+.dishInfo {
+  padding: 70px 9% 44px;
+  align-self: center;
+}
+.dishInfo h2 {
+  font: 580 clamp(34px, 4vw, 60px)/1.03 var(--body);
+  letter-spacing: -0.045em;
+  margin: 20px 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.dishInfo strong {
+  font-size: 26px;
+  display: block;
+  margin: 20px 0;
+}
+.dishActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dishActions .pill {
+  height: 46px;
+  gap: 8px;
+  padding: 0 18px;
+  margin-right: auto;
+}
+.dishInfo small {
+  display: block;
+  color: #526174;
+  line-height: 1.45;
+  margin-top: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open]::backdrop {
+    animation: dim 0.4s both;
+  }
+  .viewer[open] article {
+    animation: openDish 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .dishInfo > div:first-child > * {
+    animation: enter 0.47s 0.1s both;
+  }
+  .dishInfo h2 {
+    animation-delay: 0.17s;
+  }
+  @keyframes dim {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes openDish {
+    from {
+      clip-path: inset(5% 8% round 70px);
+    }
+    to {
+      clip-path: inset(0 round 28px);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .dishButton {
+    grid-template-columns: clamp(56px, 16vw, 82px) 1fr auto 16px;
+    gap: 9px;
+    font-size: 16px;
+  }
+  .dishButton small {
+    font-size: 12px;
+  }
+  .viewer article {
+    display: block;
+  }
+  .dishPhoto {
+    min-height: 0;
+    padding: 24px;
+  }
+  .dishPhoto img {
+    width: min(62vw, 33dvh);
+  }
+  .dishInfo {
+    padding: 23px;
+  }
+  .dishInfo h2 {
+    font-size: clamp(26px, 7vw, 38px);
+    margin: 12px 0;
+  }
+  .dishInfo strong {
+    font-size: 22px;
+    margin: 12px 0;
+  }
+  .dishActions .pill {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .dishInfo small {
+    font-size: 11px;
+    margin-top: 12px;
+  }
+  .viewer button {
+    width: 40px;
+    height: 40px;
+  }
+}
+.dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero .coast {
+  color: #5485b2;
+}
+.hero .layer,
+.hero .dust {
+  backface-visibility: hidden;
+}
+.hero .stage {
+  isolation: isolate;
+}
+.hero .crumb {
+  will-change: auto;
+}
+@media (min-height: 661px) and (prefers-reduced-motion: no-preference) {
+  .hero .layer {
+    will-change: transform;
+  }
+}
+.dishPhoto {
+  position: relative;
+  overflow: hidden;
+}
+.dishPhoto::before,
+.dishPhoto::after {
+  content: "";
+  position: absolute;
+  width: 84%;
+  aspect-ratio: 1;
+  border: 1px solid #d5f3ff59;
+  border-radius: 50%;
+  z-index: -1;
+}
+.dishPhoto::after {
+  width: 93%;
+  border: 1px dashed #d5f3ff47;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] .dishPhoto::before,
+  .viewer[open] .dishPhoto::after {
+    animation: orbit 0.86s cubic-bezier(0.15, 0.83, 0.3, 1) both;
+  }
+  .viewer[open] .dishPhoto::after {
+    animation-delay: 0.09s;
+  }
+  @keyframes orbit {
+    from {
+      transform: scale(0.12) rotate(-145deg);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .dishPhoto::before {
+    width: min(68vw, 36dvh);
+  }
+  .dishPhoto::after {
+    width: min(73vw, 39dvh);
   }
 }

@@ -52,13 +52,7 @@ export function Coast() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <defs>
-        <filter id="etch">
-          <feTurbulence baseFrequency=".36" numOctaves="3" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" />
-        </filter>
-      </defs>
-      <g filter="url(#etch)">
+      <g>
         <path d="M715 89L779 94 834 91 855 85 869 87 910 76 951 71 973 76 995 68 1012 70 1050 64 1090 80 1140 82 1202 76 1279 94 1360 95M706 98H1480M740 105H1480" />
         <path
           d="M1120 109L1142 104 1170 104 1188 96 1220 96 1245 86 1270 86 1290 82 1313 83 1334 78 1359 72 1390 70 1404 60 1420 61 1445 54 1480 54V120H1120Z"

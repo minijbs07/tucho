@@ -1,7 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { animatePlating } from "@/lib/plating";
 import { Coast, Seal } from "./Art";
 import { ArrowRight, ArrowDown, Phone } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
@@ -45,87 +44,7 @@ export default function HeroSection() {
   const ref = useRef<HTMLElement>(null);
   const dish = menuData.find((item) => item.id === "rabas")!;
   const key = lang as keyof LocalizedText;
-  useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add(
-        "(prefers-reduced-motion: no-preference) and (min-height: 661px)",
-        () => {
-          const timeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: ref.current,
-              start: () => "top " + ref.current!.offsetTop,
-              end: "bottom bottom",
-              scrub: 0.32,
-              invalidateOnRefresh: true,
-            },
-          });
-          const stage = ref.current!.querySelector<HTMLElement>(".stage")!;
-          layers.forEach(([name, , fromX, fromY, , x, y, angle], i) => {
-            gsap.set("." + name, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
-            timeline.to(
-              "." + name,
-              {
-                x: () => (stage.offsetWidth * (x - fromX)) / 100,
-                y: () => (stage.offsetHeight * (y - fromY)) / 100,
-                rotation: angle,
-                scaleY: ["one", "two", "three", "four", "five", "six"].includes(
-                  name,
-                )
-                  ? 0.69
-                  : 1,
-                duration: 0.52,
-                ease: "power1.inOut",
-              },
-              i * 0.024,
-            );
-          });
-          timeline
-            .to(".hint,.seal", { autoAlpha: 0, y: -30, duration: 0.2 }, 0)
-            .to(
-              ".copy>div",
-              {
-                autoAlpha: 0,
-                yPercent: -24,
-                duration: 0.28,
-                ease: "power2.in",
-              },
-              0.14,
-            )
-            .to(
-              ".ink",
-              {
-                clipPath: "circle(145% at 75% 68%)",
-                duration: 0.48,
-                ease: "power2.inOut",
-              },
-              0.18,
-            )
-            .to(
-              ".coast",
-              { opacity: 0.52, color: "#9fd2ed", yPercent: 9, duration: 0.64 },
-              0.18,
-            )
-            .fromTo(
-              ".served",
-              { yPercent: 36, autoAlpha: 0 },
-              { yPercent: 0, autoAlpha: 1, duration: 0.28 },
-              0.405,
-            )
-            .to(".stage", { scale: 1.09, yPercent: 3, duration: 0.5 }, 0)
-            .to(".stage", { scale: 1.04, yPercent: -4, duration: 0.58 }, 0.5)
-            .to(
-              ".crumb",
-              { yPercent: 1400, opacity: 0, stagger: 0.008, duration: 0.42 },
-              0.22,
-            );
-        },
-      );
-      return () => mm.revert();
-    }, ref);
-    return () => ctx.revert();
-  }, []);
+  useLayoutEffect(() => animatePlating(ref.current!, layers), []);
   return (
     <section ref={ref} className="sequence">
       <div className="hero">
@@ -198,18 +117,20 @@ export default function HeroSection() {
                 }}
               />
             ))}
-            {Array.from({ length: 28 }, (_, i) => (
-              <i
-                key={i}
-                className="crumb"
-                style={{
-                  left: 9 + ((i * 37) % 83) + "%",
-                  top: 14 + ((i * 23) % 52) + "%",
-                  width: 0.3 + (i % 5) * 0.18 + "%",
-                  rotate: i * 43 + "deg",
-                }}
-              />
-            ))}
+            <div className="dust">
+              {Array.from({ length: 28 }, (_, i) => (
+                <i
+                  key={i}
+                  className="crumb"
+                  style={{
+                    left: 9 + ((i * 37) % 83) + "%",
+                    top: 14 + ((i * 23) % 52) + "%",
+                    width: 0.3 + (i % 5) * 0.18 + "%",
+                    rotate: i * 43 + "deg",
+                  }}
+                />
+              ))}
+            </div>
           </div>
           <Seal since={c.since} />
           <a href="#platos" className="hint">
