@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useSyncExternalStore,
+  useEffect,
+  ReactNode,
+} from "react";
 import { uiTranslations } from "@/lib/i18n";
 
 type LanguageContextType = {
@@ -9,11 +15,32 @@ type LanguageContextType = {
   t: (key: string) => string;
 };
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LanguageContext = createContext<LanguageContextType | undefined>(
+  undefined,
+);
 
+let current: string | undefined;
+function readLanguage() {
+  if (current) return current;
+  try {
+    const saved = localStorage.getItem("tucho.language");
+    if (saved && Object.hasOwn(uiTranslations, saved)) return saved;
+  } catch {}
+  return "es";
+}
+function subscribe(notify: () => void) {
+  window.addEventListener("tucho-language", notify);
+  return () => window.removeEventListener("tucho-language", notify);
+}
+function setLang(value: string) {
+  current = value;
+  try {
+    localStorage.setItem("tucho.language", value);
+  } catch {}
+  window.dispatchEvent(new Event("tucho-language"));
+}
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLang] = useState("es");
-
+  const lang = useSyncExternalStore(subscribe, readLanguage, () => "es");
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);

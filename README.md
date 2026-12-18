@@ -1,57 +1,15 @@
-# La Tucho · El Cantábrico a la mesa
+# La Tucho · Corbán, Santander
 
-![La Tucho Banner](https://latucho.com.es/wp-content/uploads/2021/04/la-tucho-restaurante.jpg)
+[Web del restaurante](https://javib.es/tucho/)
 
-### [Visitar web](https://javib.es/tucho/)
+## Desarrollo
 
-Experiencia digital de **La Tucho**, restaurante de Corbán (Santander) especializado en producto fresco del Cantábrico, carnes seleccionadas y postres caseros.
+Con Node 20.9 o posterior, ejecuta `npm ci` y `npm run dev`. Abre [localhost:3000/tucho/](http://localhost:3000/tucho/). Antes de publicar, ejecuta `npm run lint` y `npm run build`. GitHub Actions publica la exportación estática de Next.js en GitHub Pages al subir cambios a main.
 
----
+## Contenido
 
-## ✨ Características Principales
-
-- 🌊 **Diseño editorial atlántico:** Identidad propia construida alrededor de producto, mar y sobremesa.
-- 📱 **Mobile-First Experience:** Navegación fluida y adaptativa para dispositivos móviles.
-- 🌍 **Multiidioma (i18n):** Soporte completo para Español, Inglés, Francés y Alemán.
-- 🍷 **Bodega & Carta Digital:** Visualización elegante de la oferta gastronómica y de vinos.
-- 🗓️ **Calendario en Tiempo Real:** Gestión de disponibilidad integrada con Firebase Firestore.
-- 🔐 **Portal Admin Privado:** Panel de control para gestionar la ocupación del restaurante de forma intuitiva.
-
-## 🛠️ Stack Tecnológico
-
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
-- **Lenguaje:** TypeScript
-- **Estilos:** Tailwind CSS v4
-- **Animaciones:** Framer Motion + GSAP
-- **Scroll:** Lenis Smooth Scrolling
-- **Backend/DB:** Firebase Firestore & Auth
-- **Deployment:** GitHub Actions & Pages
-
-## 🎨 Paleta de Colores & Diseño
-
-- **Ink (#102C2A):** Verde tinta atlántico.
-- **Cream (#F3EFE6):** Papel cálido.
-- **Coral (#D95137):** Acento gastronómico.
-- **Tipografía Serif:** Cormorant Garamond (Elegancia display).
-- **Tipografía Sans:** Inter (Claridad moderna).
-
----
-
-## 🚀 Desarrollo e Instalación
-
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/minijbs07/tucho.git
-   ```
-2. Instala las dependencias:
-   ```bash
-   npm install
-   ```
-3. Ejecuta el servidor de desarrollo:
-   ```bash
-   npm run dev
-   ```
-
-## 📄 Licencia
-
-Desarrollado con pasión por la excelencia gastronómica de Santander. Todos los derechos reservados.
+- La carta y la bodega se mantienen en `src/lib/data.ts`. Las traducciones para ES, EN, FR y DE están en `src/lib/i18n.ts` y `src/lib/house.ts`.
+- El calendario lee la disponibilidad de Firestore. El equipo la actualiza desde `/admin/`. Las reservas se confirman por teléfono.
+- La portada usa GSAP ScrollTrigger y ocho capas WebP generadas para ilustrar el montaje de las rabas. Con movimiento reducido o poca altura de pantalla se muestra la composición estática. La galería y la carta usan las fotografías originales del repositorio.
+- Historia de la casa contrastada con [Traveler](https://www.traveler.es/gastronomia/articulos/las-mejores-barras-y-restaurantes-de-santander-donde-comer-tapas/12740) y [Geradvisor](https://geradvisor.com/la-tucho).
+- DM Sans y Source Serif 4 se sirven localmente. Las licencias se incluyen en `src/app/fonts`.
