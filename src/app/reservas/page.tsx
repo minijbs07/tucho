@@ -9,6 +9,7 @@ export default function Booking() {
   return (
     <main className="booking">
       <article>
+        <div className="dining" aria-hidden="true" />
         <p className="label">{t("booking_eyebrow")}</p>
         <h1>{c.book}</h1>
         <p>{t("booking_desc")}</p>

@@ -309,12 +309,6 @@ h1 em {
   aspect-ratio: 1024/344;
   filter: drop-shadow(0 20px 14px #2f1e1230);
 }
-.base {
-  aspect-ratio: 1024/325;
-}
-.top {
-  aspect-ratio: 640/310;
-}
 .curl {
   aspect-ratio: 317/267;
 }

@@ -1,4 +1,6 @@
 "use client";
+import { Cellar } from "@/components/Cellar";
+import Scallops from "@/components/Scallops";
 import HeroSection from "@/components/HeroSection";
 import Gallery from "@/components/Gallery";
 import { useLanguage } from "@/components/LanguageContext";
@@ -13,7 +15,10 @@ export default function Home() {
   return (
     <main>
       <HeroSection />
-      <section className="feature" id="platos">
+      <div id="platos">
+        <Scallops />
+      </div>
+      <section className="feature">
         <p className="label">{t("preview_eyebrow")}</p>
         <h2>
           {t("preview_title_1")} <em>{t("preview_title_2")}</em>
@@ -38,10 +43,18 @@ export default function Home() {
           <ArrowRight />
         </Link>
       </section>
+      <Cellar home />
       <section id="casa" className="story">
         <Gallery />
         <article>
-          <p className="label">{c.history} · 1956</p>
+          <p className="label">{c.history}</p>
+          <div className="year" aria-label="1956">
+            {Array.from("1956", (n, i) => (
+              <span key={i} aria-hidden="true">
+                {n}
+              </span>
+            ))}
+          </div>
           <h2>{c.first}</h2>
           <p>{c.origin}</p>
           <p>{c.today}</p>

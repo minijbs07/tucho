@@ -11,14 +11,27 @@ import { menuData, LocalizedText } from "@/lib/data";
 
 // Coordinates in the square stage, from suspended to plated.
 const layers = [
-  ["plate", 100, 50, 82, 0, 50, 70, 0],
-  ["base", 77, 50, 65, -4, 50, 61, 0],
-  ["top", 51, 49, 44, 9, 48, 49, -6],
-  ["curl", 25, 22, 32, -35, 32, 49, 13],
-  ["strip", 25, 54, 24, 7, 48, 41, 26],
-  ["arc", 23, 78, 33, 40, 67, 48, -19],
-  ["leaf", 20, 32, 12, -24, 36, 37, -10],
-  ["lemon", 28, 63, 7, 40, 64, 59, 5],
+  ["plate", 98, 50, 82, 0, 50, 69, 0],
+  ["four", 21, 24, 61, -12, 32, 63, -26],
+  ["piece1", 22, 46, 61, 8, 49, 61, 23],
+  ["six", 21, 67, 60, 25, 62, 61, 30],
+  ["piece7", 20, 84, 55, -19, 72, 65, -12],
+  ["five", 20, 35, 51, -13, 40, 67, 13],
+  ["two", 17, 75, 46, 74, 63, 67, 65],
+  ["piece3", 21, 54, 49, 50, 53, 70, 8],
+  ["three", 19, 12, 44, -39, 28, 69, 33],
+  ["piece2", 21, 27, 39, -12, 37, 61, -11],
+  ["one", 17, 63, 34, 72, 55, 64, 107],
+  ["piece0", 19, 43, 36, 22, 47, 63, 26],
+  ["piece8", 21, 88, 38, 77, 66, 60, -17],
+  ["curl", 21, 15, 25, -25, 40, 59, 54],
+  ["piece4", 17, 77, 24, 16, 56, 59, 25],
+  ["arc", 18, 33, 22, -18, 35, 54, 8],
+  ["piece6", 18, 52, 23, -29, 47, 53, 27],
+  ["strip", 20, 57, 8, 41, 54, 55, 18],
+  ["piece5", 20, 36, 7, -4, 45, 54, 27],
+  ["leaf", 16, 17, 10, -16, 35, 51, 6],
+  ["lemon", 23, 71, 8, 52, 69, 69, 4],
 ] as const;
 const hints = {
   es: "Desliza para servir",
@@ -57,14 +70,19 @@ export default function HeroSection() {
                 x: () => (stage.offsetWidth * (x - fromX)) / 100,
                 y: () => (stage.offsetHeight * (y - fromY)) / 100,
                 rotation: angle,
+                scaleY: ["one", "two", "three", "four", "five", "six"].includes(
+                  name,
+                )
+                  ? 0.69
+                  : 1,
                 duration: 0.52,
-                ease: "power2.inOut",
+                ease: "power1.inOut",
               },
-              i * 0.063,
+              i * 0.024,
             );
           });
           timeline
-            .to(".hint,.seal", { opacity: 0, y: -30, duration: 0.2 }, 0)
+            .to(".hint,.seal", { autoAlpha: 0, y: -30, duration: 0.2 }, 0)
             .to(
               ".copy>div",
               {
@@ -86,7 +104,7 @@ export default function HeroSection() {
             )
             .to(
               ".coast",
-              { opacity: 0.18, color: "#fff", xPercent: -15, duration: 0.64 },
+              { opacity: 0.52, color: "#9fd2ed", yPercent: 9, duration: 0.64 },
               0.18,
             )
             .fromTo(
@@ -95,7 +113,7 @@ export default function HeroSection() {
               { yPercent: 0, autoAlpha: 1, duration: 0.28 },
               0.405,
             )
-            .to(".stage", { scale: 1.17, yPercent: 5, duration: 0.5 }, 0)
+            .to(".stage", { scale: 1.09, yPercent: 3, duration: 0.5 }, 0)
             .to(".stage", { scale: 1.04, yPercent: -4, duration: 0.58 }, 0.5)
             .to(
               ".crumb",
@@ -112,6 +130,7 @@ export default function HeroSection() {
     <section ref={ref} className="sequence">
       <div className="hero">
         <div className="ink" />
+        <Coast />
         <div className="copy">
           <div>
             <p className="label">
@@ -162,7 +181,6 @@ export default function HeroSection() {
               <ArrowRight size={18} />
             </Link>
           </article>
-          <Coast />
         </div>
 
         <div className="plating">

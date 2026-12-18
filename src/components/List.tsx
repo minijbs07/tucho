@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { Cellar } from "./Cellar";
+import Scallops from "./Scallops";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, X, ArrowRight } from "lucide-react";
@@ -19,7 +21,7 @@ export default function List({ wine = false }: { wine?: boolean }) {
         id: g.id,
         title: g.title[key],
         items: g.wines.map((w) => ({ ...w, desc: "" })),
-        image: "",
+        image: "wine/" + g.id,
       }))
     : ["starters", "fish", "meats"].map((id, i) => ({
         id,
@@ -47,71 +49,109 @@ export default function List({ wine = false }: { wine?: boolean }) {
       ),
     }))
     .filter((g) => g.items.length);
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = bar.current!;
+    const links = Array.from(nav.querySelectorAll("a"));
+    const sections = links.map((a) =>
+      document.getElementById(a.hash.slice(1))!,
+    );
+    let last = -1;
+    function track() {
+      if (!links.length) return;
+      let i = 0;
+      while (
+        i + 1 < sections.length &&
+        sections[i + 1].getBoundingClientRect().top < innerHeight * 0.38
+      )
+        i++;
+      if (i === last) return;
+      links[last]?.removeAttribute("aria-current");
+      links[i].setAttribute("aria-current", "location");
+      nav.scrollLeft =
+        links[i].offsetLeft - (nav.clientWidth - links[i].offsetWidth) / 2;
+      last = i;
+    }
+    track();
+    window.addEventListener("scroll", track, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", track);
+      links[last]?.removeAttribute("aria-current");
+    };
+  }, [query, lang, wine]);
   return (
-    <main className="listing">
-      <div className="mast">
-        <div>
-          <p className="label">{t(prefix + "_eyebrow")}</p>
-          <h1>
-            {t(prefix + "_title_1")} <em>{t(prefix + "_title_2")}</em>
-          </h1>
-        </div>
-        <label>
-          <Search size={20} />
-          <input
-            aria-label={c.search}
-            placeholder={c.search}
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
-          {query && (
-            <button aria-label={c.clear} onClick={() => search("")}>
-              <X size={18} />
-            </button>
-          )}
-        </label>
-      </div>
-      <nav>
-        {visible.map((g) => (
-          <a href={"#" + g.id} key={g.id}>
-            {g.title}
-          </a>
-        ))}
-      </nav>
-      {!visible.length && <p role="status">{c.empty}</p>}
-      {visible.map((g) => (
-        <section key={g.id} id={g.id}>
-          <aside>
-            <h2>{g.title}</h2>
-            {g.image && (
-              <figure>
-                <Image fill src={"/tucho/images/" + g.image + ".jpg"} alt="" />
-              </figure>
+    <main className={wine ? "winePage" : "menuPage"}>
+      {wine ? <Cellar onJump={() => search("")} /> : <Scallops compact />}
+      <div className="listing">
+        <div className="mast" id="buscar">
+          <p className="label">
+            {t(prefix + "_title_1")} {t(prefix + "_title_2")} ·{" "}
+            {visible.reduce((sum, g) => sum + g.items.length, 0)}
+          </p>
+          <label>
+            <Search size={20} />
+            <input
+              aria-label={c.search}
+              placeholder={c.search}
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+            {query && (
+              <button aria-label={c.clear} onClick={() => search("")}>
+                <X size={18} />
+              </button>
             )}
-          </aside>
-          <ul>
-            {g.items.map((item) => (
-              <li key={item.name}>
-                <div>
-                  {item.name}
-                  {item.desc && <small>{item.desc}</small>}
-                </div>
-                <b>{item.price}</b>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p>{t(wine ? "wine_footer_note" : "menu_footer")}</p>
-      {!wine && <p>{t("menu_special_desc")}</p>}
-      <div className="links">
-        <Link className="pill" href="/reservas">
-          {c.book}
-          <ArrowRight />
-        </Link>
-        <Link href={wine ? "/carta" : "/vinos"}>
-          {wine ? c.menu : t("menu_discover_cellar")}
-        </Link>
+          </label>
+        </div>
+        <nav ref={bar}>
+          {visible.map((g) => (
+            <a href={"#" + g.id} key={g.id}>
+              {g.title}
+            </a>
+          ))}
+        </nav>
+        {!visible.length && <p role="status">{c.empty}</p>}
+        {visible.map((g) => (
+          <section key={g.id} id={g.id}>
+            <aside>
+              <p className="label">
+                0{groups.findIndex((i) => i.id === g.id) + 1} / 0{groups.length}
+              </p>
+              <h2>{g.title}</h2>
+              {g.image && (
+                <figure>
+                  <Image
+                    fill
+                    src={"/tucho/images/" + g.image + (wine ? ".webp" : ".jpg")}
+                    alt=""
+                  />
+                </figure>
+              )}
+            </aside>
+            <ul>
+              {g.items.map((item) => (
+                <li key={item.name}>
+                  <div>
+                    {item.name}
+                    {item.desc && <small>{item.desc}</small>}
+                  </div>
+                  <b>{item.price}</b>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p>{t(wine ? "wine_footer_note" : "menu_footer")}</p>
+        {!wine && <p>{t("menu_special_desc")}</p>}
+        <div className="links">
+          <Link className="pill" href="/reservas">
+            {c.book}
+            <ArrowRight />
+          </Link>
+          <Link href={wine ? "/carta" : "/vinos"}>
+            {wine ? c.menu : t("menu_discover_cellar")}
+          </Link>
+        </div>
       </div>
     </main>
   );

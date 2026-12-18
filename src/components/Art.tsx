@@ -45,7 +45,8 @@ export function Coast() {
   return (
     <svg
       className="coast"
-      viewBox="0 0 740 156"
+      viewBox="0 0 1480 156"
+      preserveAspectRatio="none"
       fill="none"
       stroke="currentColor"
       strokeLinejoin="round"
@@ -58,9 +59,28 @@ export function Coast() {
         </filter>
       </defs>
       <g filter="url(#etch)">
+        <path d="M715 89L779 94 834 91 855 85 869 87 910 76 951 71 973 76 995 68 1012 70 1050 64 1090 80 1140 82 1202 76 1279 94 1360 95M706 98H1480M740 105H1480" />
+        <path
+          d="M1120 109L1142 104 1170 104 1188 96 1220 96 1245 86 1270 86 1290 82 1313 83 1334 78 1359 72 1390 70 1404 60 1420 61 1445 54 1480 54V120H1120Z"
+          fill="var(--sky)"
+        />
+        {Array.from({ length: 112 }, (_, i) => (
+          <path
+            key={"east" + i}
+            strokeWidth=".8"
+            d={`M${1141 + 3 * i} ${109 - i * 0.47 + jitter(i) * 5}l10 5 -5 1 11 6 -4 1 12 7`}
+          />
+        ))}
+        {Array.from({ length: 72 }, (_, i) => (
+          <path
+            key={"ridge" + i}
+            strokeWidth=".55"
+            d={`M${827 + 4 * i} ${94 - Math.sin(i / 24) * 18 + jitter(i) * 3}l24 7 -8 1 9 2`}
+          />
+        ))}
         <path
           d="M0 65l24 2 11 -3 32 2 30 -3 43 4 5 4 24 -1 9 3 35 -1 14 6 13 0 4 5 24 2 9 5 24 3 8 8 27 2 6 7 11 1 6 6 25 4 11 8H0Z"
-          fill="var(--paper)"
+          fill="var(--sky)"
         />
         {Array.from({ length: 122 }, (_, i) => {
           const x = i * 3,
@@ -75,11 +95,11 @@ export function Coast() {
         })}
         <path
           d="M35 64V45H96V64M30 45L40 36H89L101 45ZM46 35V29H50V35M101 65V52H132V66M97 52L104 46H125L135 52"
-          fill="var(--paper)"
+          fill="var(--sky)"
         />
         <path
           d="M67 64L71 26H86L90 65ZM69 26L66 22V18H91V22L86 26ZM73 18V10H84V18ZM71 10L78 4L86 10ZM78 4V0"
-          fill="var(--paper)"
+          fill="var(--sky)"
           strokeWidth="1.6"
         />
         <path
@@ -100,10 +120,10 @@ export function Coast() {
             d={`M${420 + i * 4} ${93 - 20 * Math.sin(i / 23) + jitter(i) * 3}l-16 7h10l-18 4`}
           />
         ))}
-        {Array.from({ length: 360 }, (_, i) => {
-          const x = (i * 139) % 750,
+        {Array.from({ length: 700 }, (_, i) => {
+          const x = (i * 139) % 1480,
             y = 102 + ((i * 23) % 56);
-          if (y < 130 && x < 365) return null;
+          if ((y < 130 && x < 365) || (y < 120 && x > 1120)) return null;
           return (
             <path
               key={i}
@@ -114,11 +134,19 @@ export function Coast() {
         })}
         <path
           d="M452 95h26l-6 3h-16ZM465 94V67L454 92ZM468 76L475 92H468Z"
-          fill="var(--paper)"
+          fill="var(--sky)"
         />
+      </g>{" "}
+      <g className="sloop" fill="var(--sky)">
+        <path d="M790 119h51l-9 5h-35ZM820 115V65L795 111ZM824 79L837 113H824Z" />
+        <path d="M820 67l-9 3 9 2M776 125h65M802 128h38M817 131h7" />
+      </g>
+      <g className="seabirds" strokeWidth="2">
+        <path d="M1285 57q12 -7 18 2q6 -11 17 -8M1332 33q8 -1 11 4q6 -7 10 -6M1391 26q6 -2 9 2q2 -6 9 -5" />
       </g>
       <path
         strokeWidth="2"
+        className="seabirds"
         d="M223 31q9 -1 14 5q3 -9 16 -11M264 15q6 0 10 4q2 -5 10 -7M290 41q5 -2 9 2q2 -5 9 -6"
       />
     </svg>
